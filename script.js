@@ -3505,9 +3505,6 @@ function applyBeautifySettings() {
   }
   sysColorStyle.innerHTML = `.sys-sub-text, .sys-time-text, .avatar-name { color: ${state.settings.globalSubTextColor || '#b0b0b0'} !important; }`;
 
-// 启动时应用一次
-setTimeout(applyBeautifySettings, 500); 
-
 // ================= 梦角状态池逻辑 =================
 window._tempStatuses = [];
 window._dreamStatusCollapsed = true;
