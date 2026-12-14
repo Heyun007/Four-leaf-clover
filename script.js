@@ -3505,8 +3505,6 @@ function applyBeautifySettings() {
   }
   sysColorStyle.innerHTML = `.sys-sub-text, .sys-time-text, .avatar-name { color: ${state.settings.globalSubTextColor || '#b0b0b0'} !important; }`;
 
-}
-
 // 启动时应用一次
 setTimeout(applyBeautifySettings, 500); 
 
