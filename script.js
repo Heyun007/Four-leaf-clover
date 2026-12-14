@@ -3475,6 +3475,10 @@ function applyBeautifySettings() {
       -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
       border: 1px solid rgba(255, 255, 255, ${Math.min(1, Number(inputAlpha) + 0.18)}) !important;
     }
+    #bottomBar {
+  border-top: none !important;
+  box-shadow: none !important;
+}
 
     /* 加号面板：始终磨砂半透明 */
     #actionMenuPanel {
