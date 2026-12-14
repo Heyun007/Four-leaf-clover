@@ -1518,9 +1518,9 @@ function generateAndSendMessage(chatId, isFirst) {
 
   const rollSpecial = Math.random();
   
-  if (rollSpecial < 0.08 && hasCards) {
+  if (rollSpecial < 0.03 && hasCards) {
     sendType = 'dream_redpacket'; 
-  } else if (rollSpecial < 0.13 && hasGifts) {
+  } else if (rollSpecial < 0.05 && hasGifts) {
     sendType = 'dream_gift';      
   } else if (state.pokes && state.pokes.length > 0 && Math.random() < 0.1) {
     sendType = 'poke';
@@ -1537,7 +1537,7 @@ function generateAndSendMessage(chatId, isFirst) {
     newMsg.packetId = 'pkt_' + Date.now() + Math.floor(Math.random()*1000);
     newMsg.claimed = false;
     
-    const amounts = [5.20, 13.14, 52.0, 6.66, 8.88, 99.99];
+    const amounts = [5.20, 13.14, 52.0, 6.66, 8.88, 99.99,1314,520,888,487,5200];
     newMsg.amount = amounts[Math.floor(Math.random() * amounts.length)];
     newMsg.message = usableCards[Math.floor(Math.random() * usableCards.length)].text; 
     
@@ -1604,8 +1604,8 @@ function generateAndSendMessage(chatId, isFirst) {
       rawText = fragments.slice(0, takeCount).join('');
     }
 
-    if (s.punctEnabled !== false && Math.random() < 0.75 && rawText.length > 1) {
-      let puncts = ['，', '。', '！', '？', '…', '~', ' '];
+    if (s.punctEnabled !== false && Math.random() < 0.25 && rawText.length > 1) {
+      let puncts = ['，', '。', '！', '？', '…', '~', ' ', '、', '；', '：', '+', '=', '^', '-'];
       let resChars = Array.from(rawText);
       let maxInsertions = Math.floor(Math.random() * 3) + 1; 
       let insertions = Math.floor(Math.random() * Math.min(maxInsertions, resChars.length - 1)) + 1;
@@ -1620,7 +1620,7 @@ function generateAndSendMessage(chatId, isFirst) {
 
     newMsg.text = rawText;
 
-    if (s.trueCutEnabled !== false && newMsg.text.length > 1 && Math.random() < 0.5) {
+    if (s.trueCutEnabled !== false && newMsg.text.length > 1 && Math.random() < 0.13) {
       const chars = Array.from(newMsg.text);
       if (chars.length > 1) {
         const cutIndex = Math.floor(chars.length * (0.4 + Math.random() * 0.2));
@@ -1635,11 +1635,11 @@ function generateAndSendMessage(chatId, isFirst) {
     }
 
     if (s.emotionEnabled !== false) {
-      const emotions = ['开心', '激动', '伤心', '平静', '害羞', '期待', '疲惫', '温柔', '傲娇', '疑惑', '无奈'];
+      const emotions = ['开心', '激动', '伤心', '平静', '害羞', '期待', '疲惫', '温柔', '傲娇', '疑惑', '无奈', '挑逗', '暧昧', '尴尬', '失望', '混乱', '忙碌', '困倦', '思念', '无语', '满足', '焦虑', '空白', '不知所措', '烦躁', '空闲', '发呆', '孤单', '心口不一'];
       newMsg.emotion = emotions[Math.floor(Math.random() * emotions.length)];
     }
     if (s.intentEnabled !== false) {
-      const intents = ['不想说话', '想和你聊聊', '逃避话题', '不知道说什么', '词穷了', '喜欢这个话题', '不太感兴趣', '商量一下', '随便说说'];
+      const intents = ['不想说话', '想和你聊聊', '逃避话题', '不知道说什么', '词穷了', '喜欢这个话题', '不太感兴趣', '商量一下', '随便说说', '感觉尴尬', '冷淡', '继续这个话题', '很感兴趣', '不得不离开', '想要结束话题', '不想结束', '热火朝天', '迷恋这个话题', '渴望亲密', '想要陪伴', '想要独处'];
       newMsg.intent = intents[Math.floor(Math.random() * intents.length)];
     }
   }
@@ -1666,11 +1666,11 @@ function generateAndSendMessage(chatId, isFirst) {
         newMsg.quoteAdvanced = true; 
         
         if (s.emotionEnabled !== false) {
-          const emotions = ['开心', '激动', '伤心', '平静', '害羞', '期待', '疲惫', '温柔', '傲娇', '疑惑', '无奈'];
+          const emotions = ['开心', '激动', '伤心', '平静', '害羞', '期待', '疲惫', '温柔', '傲娇', '疑惑', '无奈', '挑逗', '暧昧', '尴尬', '失望', '混乱', '忙碌', '困倦', '思念', '无语', '满足', '焦虑', '空白', '不知所措', '烦躁', '空闲', '发呆', '孤单', '心口不一']
           newMsg.emotion = emotions[Math.floor(Math.random() * emotions.length)];
         }
         if (s.intentEnabled !== false) {
-          const intents = ['不想说话', '想和你聊聊', '逃避话题', '不知道说什么', '词穷了', '喜欢这个话题', '不太感兴趣', '商量一下', '随便说说'];
+          const intents = ['不想说话', '想和你聊聊', '逃避话题', '不知道说什么', '词穷了', '喜欢这个话题', '不太感兴趣', '商量一下', '随便说说', '感觉尴尬', '冷淡', '继续这个话题', '很感兴趣', '不得不离开', '想要结束话题', '不想结束', '热火朝天', '迷恋这个话题', '渴望亲密', '想要陪伴', '想要独处'];
           newMsg.intent = intents[Math.floor(Math.random() * intents.length)];
         }
 
@@ -3852,7 +3852,7 @@ function checkAutoMessage() {
   var randomEmotion = emotions[Math.floor(Math.random() * emotions.length)];
 
   // 👇 新增：加入交流意图标签
-  var intents = ['不想说话', '想和你聊聊', '逃避话题', '不知道说什么', '词穷了', '喜欢这个话题', '不太感兴趣', '商量一下', '随便说说'];
+  var intents = ['不想说话', '想和你聊聊', '逃避话题', '不知道说什么', '词穷了', '喜欢这个话题', '不太感兴趣', '商量一下', '随便说说', '感觉尴尬', '冷淡', '继续这个话题', '很感兴趣', '不得不离开', '想要结束话题', '不想结束', '热火朝天', '迷恋这个话题', '渴望亲密', '想要陪伴', '想要独处'];
   var randomIntent = intents[Math.floor(Math.random() * intents.length)];
 
   if (!state.chatSessions[picked.id]) state.chatSessions[picked.id] = [];
