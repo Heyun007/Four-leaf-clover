@@ -1,12 +1,23 @@
 // ================= 核心状态数据 =================
 let state = {
-  profile: { name: '我', avatar: '' },
-  dreams: [], // 梦角数组
-  cards: [],  // 字卡数组
+  profile: { name: '我', avatar: '', status: '在线' },
+  dreams: [],
+  cards: [],
   categories: [{ id: 'default', name: '默认' }],
-  chatSessions: {}, // 聊天记录 { dreamId: [ {from, text, time} ] },
-  currentChatId: null, // 当前正在聊天的梦角ID
-  currentEditDreamId: null // 当前正在编辑的梦角ID
+  chatSessions: {},
+  stickerGroups: [],
+  diaries: [],
+  mails: [],
+  schedules: [],
+  favorites: [],
+  settings: {},
+  pokes: ["拍了拍对方", "戳了戳脸颊"],
+  nicknameLibrary: [],
+  likedAvatars: [],
+  avatarLibrary: [],
+  lastActivityAt: {},
+  currentChatId: null,
+  currentEditDreamId: null
 };
 
 // 初始化 IndexedDB 存储（大容量版）
@@ -3359,6 +3370,7 @@ function resetGlobalChatCSS() {
 // 应用全局样式（字体大小、壁纸、全局CSS）
 function applyBeautifySettings() {
   if (!state || !state.settings) return;
+  const s = state.settings;
   
   // 1. 全局字体大小
   const size = state.settings.fontSize || 14;
@@ -3414,7 +3426,7 @@ function applyBeautifySettings() {
     sysStyle.id = 'globalSysStyle';
     document.head.appendChild(sysStyle);
   }
-  const subColorVal = state.settings.globalSubTextColor || '#b0b0b0';
+    const subColorVal = s.globalSubTextColor || '#b0b0b0';
   sysStyle.innerHTML = `
     .sys-sub-text, .sys-time-text, .avatar-name { color: ${subColorVal} !important; }
   `;
@@ -5361,7 +5373,7 @@ function startKeepAlive() {
 // 启动时尝试一次
 setTimeout(startKeepAlive, 1000);
 
-loadState(); // 👈 不要动你原本的这行代码
+loadState();
 
 // ================= 密码锁逻辑 =================
 function checkLockPassword() {
