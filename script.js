@@ -3360,11 +3360,10 @@ function resetGlobalChatCSS() {
 function applyBeautifySettings() {
   if (!state.settings) return;
   
-    // 1. 全局字体大小（安全版）
-    const size = state.settings.fontSize || 14;
+  // 1. 全局字体大小
+  const size = state.settings.fontSize || 14;
   document.body.style.fontSize = size + 'px'; 
 
-  // 👇 新增：强制覆盖所有元素的字体大小
   let fontStyle = document.getElementById('globalFontStyle');
   if (!fontStyle) {
     fontStyle = document.createElement('style');
@@ -3378,7 +3377,7 @@ function applyBeautifySettings() {
     }
   `;
 
-  // 2. 聊天背景壁纸（铺满整个手机底层，让顶栏和底栏也能透出来）
+  // 2. 全局壁纸铺底
   const phoneContainer = document.querySelector('.phone-container');
   const chatPage = document.getElementById('pageChat');
   const msgContainer = document.getElementById('chatMessageContainer');
@@ -3395,68 +3394,63 @@ function applyBeautifySettings() {
   }
 
   if (chatPage && msgContainer) {
-    // 聊天页和消息容器始终透明，让底部的壁纸透上来
     chatPage.style.background = 'transparent';
     msgContainer.style.background = 'transparent';
   }
 
-  // 3. 全局自定义 CSS 注入
+  // 3. 全局自定义 CSS
   let styleTag = document.getElementById('customBeautifyCSS');
   if (!styleTag) {
     styleTag = document.createElement('style');
     styleTag.id = 'customBeautifyCSS';
     document.head.appendChild(styleTag);
   }
-  // 👇 核心修复：让你的 CSS 拥有最高优先级
   styleTag.innerHTML = state.settings.globalChatCSS || '';
 
-    // 👇 强行覆盖系统小字颜色（防锁死）
+  // 系统小字和头像下小字颜色
   let sysStyle = document.getElementById('globalSysStyle');
   if (!sysStyle) {
     sysStyle = document.createElement('style');
     sysStyle.id = 'globalSysStyle';
     document.head.appendChild(sysStyle);
   }
-  const targetSubColor = state.settings.globalSubTextColor || '#b0b0b0';
+  const subColorVal = state.settings.globalSubTextColor || '#b0b0b0';
   sysStyle.innerHTML = `
-    .sys-sub-text, .sys-time-text { color: ${targetSubColor} !important; }
+    .sys-sub-text, .sys-time-text, .avatar-name { color: ${subColorVal} !important; }
   `;
+  document.querySelectorAll('.avatar-name').forEach(el => {
+    el.style.color = subColorVal;
+  });
 
-    // 发送按钮颜色
+  // 发送按钮颜色
   const sendBtn = document.querySelector('.btn-send');
   if (sendBtn) sendBtn.style.background = state.settings.sendBtnColor || '#007aff';
 
   // 顶部图标颜色
   const icons = document.querySelectorAll('.nav-icon');
-    // 👇 让顶部头像下面的小字也跟随“小字颜色”
-  const subColorVal = state.settings.globalSubTextColor || '#b0b0b0';
-  document.querySelectorAll('.avatar-name').forEach(el => {
-    el.style.color = subColorVal;
-  });
   icons.forEach(icon => { icon.style.color = state.settings.iconColor || '#666'; });
 
-      // 顶部、底部半透明（加入毛玻璃效果，让透明更真实）
+  // 顶部栏：纯磨砂模糊，不加白底
   const topBar = document.querySelector('.top-bar');
   if (topBar) {
     const topOp = state.settings.topBarOpacity !== undefined ? state.settings.topBarOpacity : 100;
-    // 如果透明度是 0，背景全透明，剩下毛玻璃
-    topBar.style.background = `rgba(255, 255, 255, ${topOp / 100})`;
-    topBar.style.backdropFilter = 'blur(20px)'; // 👈 核心：毛玻璃
+    topBar.style.background = `rgba(0, 0, 0, ${(topOp / 100) * 0.15})`;
+    topBar.style.backdropFilter = 'blur(20px)';
     topBar.style.webkitBackdropFilter = 'blur(20px)';
   }
   
-    const bottomBar = document.getElementById('bottomBar');
+  // 底部栏：纯磨砂模糊，不加白底
+  const bottomBar = document.getElementById('bottomBar');
   const botOp = state.settings.bottomBarOpacity !== undefined ? state.settings.bottomBarOpacity : 100;
   const botRatio = botOp / 100;
 
   if (bottomBar) {
-    // 底部栏底色也改成半透明磨砂，避免变成纯白底板挡住壁纸
-    bottomBar.style.background = `rgba(255, 255, 255, ${botRatio * 0.35})`;
-    bottomBar.style.backdropFilter = 'blur(20px) saturate(180%)';
-    bottomBar.style.webkitBackdropFilter = 'blur(20px) saturate(180%)';
+    bottomBar.style.background = `rgba(0, 0, 0, ${botRatio * 0.15})`;
+    bottomBar.style.backdropFilter = 'blur(20px)';
+    bottomBar.style.webkitBackdropFilter = 'blur(20px)';
   }
 
-  // 动态注入：输入框、加号按钮跟随底部透明度；加号面板始终磨砂半透明
+  // 4. 动态注入：输入框、加号、加号面板（全用纯透明模糊，零白色）
   let bottomGlassStyle = document.getElementById('bottomGlassStyle');
   if (!bottomGlassStyle) {
     bottomGlassStyle = document.createElement('style');
@@ -3464,79 +3458,43 @@ function applyBeautifySettings() {
     document.head.appendChild(bottomGlassStyle);
   }
 
-  const inputAlpha = (botRatio * 0.65).toFixed(2);
-  bottomGlassStyle.innerHTML = `
-    /* 输入框和加号按钮：跟随美化里的底部栏不透明度，且为磨砂半透明 */
-    #bottomBar #chatInput,
-    #bottomBar .input-box,
-    #bottomBar #chatPlusBtn {
-      background: rgba(255, 255, 255, ${inputAlpha}) !important;
-      backdrop-filter: blur(16px) saturate(180%) !important;
-      -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-      border: 1px solid rgba(255, 255, 255, ${Math.min(1, Number(inputAlpha) + 0.18)}) !important;
-    }
-    #bottomBar {
-  border-top: none !important;
-  box-shadow: none !important;
+  const inputAlpha = (botRatio * 0.35).toFixed(2);
+  bottomGlassStyle.innerHTML = [
+    "#bottomBar { border-top: none !important; box-shadow: none !important; }",
+    "#bottomBar #chatInput, #bottomBar .input-box, #bottomBar #chatPlusBtn {",
+    "  background: rgba(0, 0, 0, " + inputAlpha + ") !important;",
+    "  backdrop-filter: blur(18px) !important;",
+    "  -webkit-backdrop-filter: blur(18px) !important;",
+    "  border: 1px solid rgba(0, 0, 0, 0.25) !important;",
+    "}",
+    "#actionMenuPanel {",
+    "  background: transparent !important;",
+    "  backdrop-filter: blur(30px) !important;",
+    "  -webkit-backdrop-filter: blur(30px) !important;",
+    "  border-top: none !important;",
+    "  box-shadow: none !important;",
+    "}",
+    "#actionMenuPanel div[style*='background:#fff'], #actionMenuPanel div[style*='background: #fff'] {",
+    "  background: rgba(0, 0, 0, 0.22) !important;",
+    "  backdrop-filter: blur(12px) !important;",
+    "  -webkit-backdrop-filter: blur(12px) !important;",
+    "  border: 1px solid rgba(0, 0, 0, 0.28) !important;",
+    "  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;",
+    "}",
+    "#actionMenuPanel svg { stroke: rgba(230, 230, 230, 0.9) !important; }",
+    "#actionMenuPanel div[style*='font-size:11px'] { color: rgba(220, 220, 220, 0.85) !important; }",
+    "#chatStickerPanel, #pokePanel {",
+    "  background: transparent !important;",
+    "  backdrop-filter: blur(30px) !important;",
+    "  -webkit-backdrop-filter: blur(30px) !important;",
+    "}",
+    "#pokeListContainer div[style*='background:#fff'] {",
+    "  background: rgba(0, 0, 0, 0.22) !important;",
+    "  backdrop-filter: blur(12px) !important;",
+    "  border: 1px solid rgba(0, 0, 0, 0.28) !important;",
+    "}"
+  ].join("\n");
 }
-
-          bottomGlassStyle.innerHTML = `
-    /* 输入框和加号按钮：跟随底部栏不透明度，纯透明模糊，不加白底 */
-    #bottomBar #chatInput,
-    #bottomBar .input-box,
-    #bottomBar #chatPlusBtn {
-      background: rgba(0, 0, 0, ${inputAlpha}) !important;
-      backdrop-filter: blur(18px) !important;
-      -webkit-backdrop-filter: blur(18px) !important;
-      border: 1px solid rgba(0, 0, 0, 0.25) !important;
-    }
-
-    #bottomBar {
-      border-top: none !important;
-      box-shadow: none !important;
-    }
-
-    /* 加号面板：纯透明磨砂，零白色 */
-    #actionMenuPanel {
-      background: transparent !important;
-      backdrop-filter: blur(30px) !important;
-      -webkit-backdrop-filter: blur(30px) !important;
-      border-top: none !important;
-      box-shadow: none !important;
-      isolation: isolate;
-    }
-
-    /* 功能按钮：比透明面板更不透明一点，用深色半透明凸显，不要白色 */
-    #actionMenuPanel div[style*="background:#fff"],
-    #actionMenuPanel div[style*="background: #fff"] {
-      background: rgba(0, 0, 0, 0.24) !important;
-      backdrop-filter: blur(12px) !important;
-      -webkit-backdrop-filter: blur(12px) !important;
-      border: 1px solid rgba(0, 0, 0, 0.3) !important;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
-    }
-
-    /* 面板里的图标和文字改浅色，否则深色透明底上看不见 */
-    #actionMenuPanel svg {
-      stroke: rgba(230, 230, 230, 0.9) !important;
-    }
-    #actionMenuPanel div[style*="font-size:11px"] {
-      color: rgba(220, 220, 220, 0.85) !important;
-    }
-
-    /* 表情包、拍一拍面板也去掉白色，纯透明模糊 */
-    #chatStickerPanel,
-    #pokePanel {
-      background: transparent !important;
-      backdrop-filter: blur(30px) !important;
-      -webkit-backdrop-filter: blur(30px) !important;
-    }
-    #pokeListContainer div[style*="background:#fff"] {
-      background: rgba(0, 0, 0, 0.24) !important;
-      backdrop-filter: blur(12px) !important;
-      border: 1px solid rgba(0, 0, 0, 0.3) !important;
-    }
-  `;
 
   // 强制覆盖系统小字的颜色（防导入数据锁死）
   let sysColorStyle = document.getElementById('sysColorForce');
