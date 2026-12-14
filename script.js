@@ -543,7 +543,7 @@ function renderChatMessages() {
       }
 
       if (m.reaction) {
-        emotionHtml += `<div style="margin-top:4px; font-size:10px; color:rgba(0,0,0,0.4); font-style:italic;">
+        emotionHtml += `<div style="margin-top:4px; font-size:10px; color:${subColor}; font-style:italic;">
           ${m.reaction.by} ${m.reaction.type === 'like' ? '赞' : '踩'}了此消息
         </div>`;
       }
@@ -567,15 +567,16 @@ function renderChatMessages() {
 
     let quoteHtml = '';
     if (m.quote) {
-      let quoteContent = `<span style="color:#666;">${m.quote.senderName || ''}：</span>`;
+      let quoteContent = `<span style="opacity:0.75;">${m.quote.senderName || ''}：</span>`;
       if (m.quote.type === 'sticker' && m.quote.stickerData) {
         quoteContent += `<img src="${m.quote.stickerData}" style="max-width: 40px; max-height: 40px; vertical-align: middle; border-radius: 4px; margin-left: 4px;">`;
       } else if (m.quote.type === 'image' && m.quote.imageData) {
         quoteContent += `<img src="${m.quote.imageData}" style="max-width: 40px; max-height: 40px; vertical-align: middle; border-radius: 4px; margin-left: 4px;">`;
       } else {
-        quoteContent += `<span style="color:#333;">${m.quote.text || ''}</span>`;
+        quoteContent += `<span>${m.quote.text || ''}</span>`;
       }
-      quoteHtml = `<div style="font-size: 12px; padding: 6px 8px; margin-bottom: 8px; background: rgba(255,255,255,0.6); border-left: 3px solid #007aff; border-radius: 4px; word-break: break-all; text-align: left; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; align-items: center;">${quoteContent}</div>`;
+      // 左边竖条改用 currentColor，自动跟随气泡文字/主题色，不再是死板的蓝色
+      quoteHtml = `<div style="font-size: 12px; padding: 6px 8px; margin-bottom: 8px; background: rgba(128,128,128,0.18); border-left: 3px solid currentColor; border-radius: 4px; word-break: break-all; text-align: left; display: flex; align-items: center; color: inherit;">${quoteContent}</div>`;
     }
 
     if (!bubbleContent || (typeof bubbleContent === 'string' && bubbleContent.trim() === '')) {
@@ -1646,7 +1647,7 @@ function generateAndSendMessage(chatId, isFirst) {
   if (isFirst && userMsgs.length > 0) {
     let isAdvancedQuoteTriggered = false;
 
-    if (s.advancedQuoteEnabled !== false && Math.random() < 0.15) {
+    if (s.advancedQuoteEnabled !== false && Math.random() < 0.05) {
       const recentTexts = userMsgs.filter(m => m.type === 'text' && m.text.trim().length > 1);
       if (recentTexts.length > 0) {
         const pickedMsg = recentTexts[Math.floor(Math.random() * recentTexts.length)];
@@ -1699,7 +1700,7 @@ function generateAndSendMessage(chatId, isFirst) {
     const dreamObj = state.dreams.find(d => d.id === chatId);
     const dreamName = dreamObj ? dreamObj.name : '梦角';
 
-    if (Math.random() < 0.85) {
+    if (Math.random() < 0.1) {
       const userMsgs = msgsList.filter(m => m.from === 'user' && !m.reaction && (m.type === 'text' || m.type === 'sticker' || m.type === 'image'));
       if (userMsgs.length > 0) {
         const targetUserMsg = userMsgs[userMsgs.length - 1];
@@ -1714,12 +1715,12 @@ function generateAndSendMessage(chatId, isFirst) {
       }
     }
 
-    if (Math.random() < 0.35) {
+    if (Math.random() < 0.1) {
       const dreamMsgs = msgsList.filter(m => m.from === 'dream' && !m.reaction && (m.type === 'text' || m.type === 'sticker'));
       if (dreamMsgs.length > 0) {
         const targetDreamMsg = dreamMsgs[dreamMsgs.length - 1];
         targetDreamMsg.reaction = {
-          type: Math.random() < 0.8 ? 'like' : 'dislike',
+          type: Math.random() < 0.5 ? 'like' : 'dislike',
           by: dreamName
         };
         saveState();
@@ -1730,7 +1731,7 @@ function generateAndSendMessage(chatId, isFirst) {
     }
   }, 1500);
 
-  if (Math.random() < 0.1) {
+  if (Math.random() < 0.03) {
     setTimeout(() => {
       const msgsList = state.chatSessions[chatId];
       if (!msgsList) return;
@@ -3427,6 +3428,11 @@ function applyBeautifySettings() {
 
   // 顶部图标颜色
   const icons = document.querySelectorAll('.nav-icon');
+    // 👇 让顶部头像下面的小字也跟随“小字颜色”
+  const subColorVal = state.settings.globalSubTextColor || '#b0b0b0';
+  document.querySelectorAll('.avatar-name').forEach(el => {
+    el.style.color = subColorVal;
+  });
   icons.forEach(icon => { icon.style.color = state.settings.iconColor || '#666'; });
 
       // 顶部、底部半透明（加入毛玻璃效果，让透明更真实）
@@ -3439,13 +3445,63 @@ function applyBeautifySettings() {
     topBar.style.webkitBackdropFilter = 'blur(20px)';
   }
   
-  const bottomBar = document.getElementById('bottomBar');
+    const bottomBar = document.getElementById('bottomBar');
+  const botOp = state.settings.bottomBarOpacity !== undefined ? state.settings.bottomBarOpacity : 100;
+  const botRatio = botOp / 100;
+
   if (bottomBar) {
-    const botOp = state.settings.bottomBarOpacity !== undefined ? state.settings.bottomBarOpacity : 100;
-    bottomBar.style.background = `rgba(255, 255, 255, ${botOp / 100})`;
-    bottomBar.style.backdropFilter = 'blur(20px)'; // 👈 核心：毛玻璃
-    bottomBar.style.webkitBackdropFilter = 'blur(20px)';
+    // 底部栏底色也改成半透明磨砂，避免变成纯白底板挡住壁纸
+    bottomBar.style.background = `rgba(255, 255, 255, ${botRatio * 0.35})`;
+    bottomBar.style.backdropFilter = 'blur(20px) saturate(180%)';
+    bottomBar.style.webkitBackdropFilter = 'blur(20px) saturate(180%)';
   }
+
+  // 动态注入：输入框、加号按钮跟随底部透明度；加号面板始终磨砂半透明
+  let bottomGlassStyle = document.getElementById('bottomGlassStyle');
+  if (!bottomGlassStyle) {
+    bottomGlassStyle = document.createElement('style');
+    bottomGlassStyle.id = 'bottomGlassStyle';
+    document.head.appendChild(bottomGlassStyle);
+  }
+
+  const inputAlpha = (botRatio * 0.65).toFixed(2);
+  bottomGlassStyle.innerHTML = `
+    /* 输入框和加号按钮：跟随美化里的底部栏不透明度，且为磨砂半透明 */
+    #bottomBar #chatInput,
+    #bottomBar .input-box,
+    #bottomBar #chatPlusBtn {
+      background: rgba(255, 255, 255, ${inputAlpha}) !important;
+      backdrop-filter: blur(16px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+      border: 1px solid rgba(255, 255, 255, ${Math.min(1, Number(inputAlpha) + 0.18)}) !important;
+    }
+
+    /* 加号面板：始终磨砂半透明 */
+    #actionMenuPanel {
+      background: rgba(255, 255, 255, 0.42) !important;
+      backdrop-filter: blur(25px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(25px) saturate(180%) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.5) !important;
+    }
+
+    /* 每个功能按钮：比面板背景稍微不透明一点，凸显按钮 */
+    #actionMenuPanel div[style*="background:#fff"],
+    #actionMenuPanel div[style*="background: #fff"] {
+      background: rgba(255, 255, 255, 0.68) !important;
+      backdrop-filter: blur(12px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.45) !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    /* 顺带统一表情包面板、拍一拍面板的磨砂玻璃感 */
+    #chatStickerPanel,
+    #pokePanel {
+      background: rgba(255, 255, 255, 0.42) !important;
+      backdrop-filter: blur(25px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(25px) saturate(180%) !important;
+    }
+  `;
 
   // 强制覆盖系统小字的颜色（防导入数据锁死）
   let sysColorStyle = document.getElementById('sysColorForce');
@@ -3454,7 +3510,7 @@ function applyBeautifySettings() {
     sysColorStyle.id = 'sysColorForce';
     document.head.appendChild(sysColorStyle);
   }
-  sysColorStyle.innerHTML = `.sys-sub-text, .sys-time-text { color: ${state.settings.globalSubTextColor || '#b0b0b0'} !important; }`;
+  sysColorStyle.innerHTML = `.sys-sub-text, .sys-time-text, .avatar-name { color: ${state.settings.globalSubTextColor || '#b0b0b0'} !important; }`;
 
 }
 
