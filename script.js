@@ -3358,7 +3358,7 @@ function resetGlobalChatCSS() {
 
 // 应用全局样式（字体大小、壁纸、全局CSS）
 function applyBeautifySettings() {
-  if (!state.settings) return;
+  if (!state || !state.settings) return;
   
   // 1. 全局字体大小
   const size = state.settings.fontSize || 14;
@@ -3738,7 +3738,6 @@ function restoreData(e) {
     try {
       let data = JSON.parse(ev.target.result);
 
-      // 补全所有必要字段（防止 null 崩溃）
       if (!data.dreams || !Array.isArray(data.dreams)) data.dreams = [];
       if (!data.stickerGroups || !Array.isArray(data.stickerGroups)) data.stickerGroups = [];
       if (!data.cards || !Array.isArray(data.cards)) data.cards = [];
@@ -3757,18 +3756,15 @@ function restoreData(e) {
         state.currentChatId = state.dreams[0].id;
       }
 
-      // ===== 删除了所有 alert 警告，直接静默保存 =====
-      const dataStr = JSON.stringify(state);
-      
-      localforage.setItem('myAppState', JSON.parse(dataStr))
+      // 👇 直接传对象，不要再 JSON.stringify + JSON.parse 复制三遍
+      localforage.setItem('myAppState', state)
         .then(() => {
           showToast('✅ 恢复成功，正在进入聊天...');
           setTimeout(() => location.reload(), 800);
         })
         .catch(err => {
           console.error('❌ 保存失败:', err);
-          // 如果真失败了，用网页内置的小黑条提示，不用原生弹窗
-          showToast('❌ 导入失败：存储空间不足或未开启大容量模式');
+          alert('❌ 导入失败：数据可能过大，浏览器存储空间不足。');
         });
 
     } catch (err) {
