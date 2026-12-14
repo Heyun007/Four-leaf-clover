@@ -3480,30 +3480,61 @@ function applyBeautifySettings() {
   box-shadow: none !important;
 }
 
-    /* 加号面板：始终磨砂半透明 */
-    #actionMenuPanel {
-      background: rgba(255, 255, 255, 0.42) !important;
-      backdrop-filter: blur(25px) saturate(180%) !important;
-      -webkit-backdrop-filter: blur(25px) saturate(180%) !important;
-      border-top: 1px solid rgba(255, 255, 255, 0.5) !important;
+          bottomGlassStyle.innerHTML = `
+    /* 输入框和加号按钮：跟随底部栏不透明度，纯透明模糊，不加白底 */
+    #bottomBar #chatInput,
+    #bottomBar .input-box,
+    #bottomBar #chatPlusBtn {
+      background: rgba(0, 0, 0, ${inputAlpha}) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      border: 1px solid rgba(0, 0, 0, 0.25) !important;
     }
 
-    /* 每个功能按钮：比面板背景稍微不透明一点，凸显按钮 */
+    #bottomBar {
+      border-top: none !important;
+      box-shadow: none !important;
+    }
+
+    /* 加号面板：纯透明磨砂，零白色 */
+    #actionMenuPanel {
+      background: transparent !important;
+      backdrop-filter: blur(30px) !important;
+      -webkit-backdrop-filter: blur(30px) !important;
+      border-top: none !important;
+      box-shadow: none !important;
+      isolation: isolate;
+    }
+
+    /* 功能按钮：比透明面板更不透明一点，用深色半透明凸显，不要白色 */
     #actionMenuPanel div[style*="background:#fff"],
     #actionMenuPanel div[style*="background: #fff"] {
-      background: rgba(255, 255, 255, 0.68) !important;
-      backdrop-filter: blur(12px) saturate(180%) !important;
-      -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.45) !important;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+      background: rgba(0, 0, 0, 0.24) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      border: 1px solid rgba(0, 0, 0, 0.3) !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
     }
 
-    /* 顺带统一表情包面板、拍一拍面板的磨砂玻璃感 */
+    /* 面板里的图标和文字改浅色，否则深色透明底上看不见 */
+    #actionMenuPanel svg {
+      stroke: rgba(230, 230, 230, 0.9) !important;
+    }
+    #actionMenuPanel div[style*="font-size:11px"] {
+      color: rgba(220, 220, 220, 0.85) !important;
+    }
+
+    /* 表情包、拍一拍面板也去掉白色，纯透明模糊 */
     #chatStickerPanel,
     #pokePanel {
-      background: rgba(255, 255, 255, 0.42) !important;
-      backdrop-filter: blur(25px) saturate(180%) !important;
-      -webkit-backdrop-filter: blur(25px) saturate(180%) !important;
+      background: transparent !important;
+      backdrop-filter: blur(30px) !important;
+      -webkit-backdrop-filter: blur(30px) !important;
+    }
+    #pokeListContainer div[style*="background:#fff"] {
+      background: rgba(0, 0, 0, 0.24) !important;
+      backdrop-filter: blur(12px) !important;
+      border: 1px solid rgba(0, 0, 0, 0.3) !important;
     }
   `;
 
