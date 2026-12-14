@@ -3730,10 +3730,13 @@ function backupData() {
 function restoreData(e) {
   const file = e.target.files[0];
   if (!file) return;
+
+  showToast('正在读取备份文件，请稍候...');
+
   const reader = new FileReader();
   reader.onload = ev => {
     try {
-      let data = JSON.parse(ev.target.result);
+      const data = JSON.parse(ev.target.result);
 
       if (!data.dreams || !Array.isArray(data.dreams)) data.dreams = [];
       if (!data.stickerGroups || !Array.isArray(data.stickerGroups)) data.stickerGroups = [];
@@ -3753,7 +3756,7 @@ function restoreData(e) {
         state.currentChatId = state.dreams[0].id;
       }
 
-      // 👇 直接传对象，不要再 JSON.stringify + JSON.parse 复制三遍
+      // 👇 直接存对象，不再 JSON.stringify + JSON.parse 折腾两遍
       localforage.setItem('myAppState', state)
         .then(() => {
           showToast('✅ 恢复成功，正在进入聊天...');
@@ -3761,13 +3764,16 @@ function restoreData(e) {
         })
         .catch(err => {
           console.error('❌ 保存失败:', err);
-          alert('❌ 导入失败：数据可能过大，浏览器存储空间不足。');
+          alert('❌ 导入失败：数据过大或浏览器存储空间不足。');
         });
 
     } catch (err) {
       console.error('解析失败:', err);
-      showToast('文件格式错误：' + err.message);
+      alert('文件解析失败：请确认选择的是完整的 JSON 备份文件。\n' + err.message);
     }
+  };
+  reader.onerror = () => {
+    alert('读取文件失败，请重试。');
   };
   reader.readAsText(file);
   e.target.value = '';
